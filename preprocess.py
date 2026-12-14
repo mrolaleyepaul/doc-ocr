@@ -5,6 +5,8 @@ Each step below targets one of those problems.
 """
 import cv2
 import numpy as np
+import pytesseract
+from pytesseract import Output
 
 TARGET_WIDTH = 2000  # Tesseract reads best at roughly 300 DPI for an A4 page
 
@@ -61,11 +63,38 @@ def _even_lighting(gray: np.ndarray) -> np.ndarray:
     return cv2.divide(gray, bg, scale=255)
 
 
+_ROTATIONS = {0: None, 90: cv2.ROTATE_90_CLOCKWISE,
+              180: cv2.ROTATE_180, 270: cv2.ROTATE_90_COUNTERCLOCKWISE}
+
+
+def _readability(gray: np.ndarray) -> int:
+    """How many real, confidently-read words Tesseract finds."""
+    d = pytesseract.image_to_data(gray, config="--oem 1 --psm 6", output_type=Output.DICT)
+    return sum(1 for w, c in zip(d["text"], d["conf"])
+               if float(c) >= 60 and sum(ch.isalpha() for ch in w) >= 3)
+
+
+def _fix_orientation(gray: np.ndarray) -> np.ndarray:
+    """Phone photos are often sideways or upside down. Try the four
+    rotations on a small copy and keep the one that reads best."""
+    scale = 1000 / max(gray.shape)
+    small = cv2.resize(gray, None, fx=scale, fy=scale, interpolation=cv2.INTER_AREA)
+    small = cv2.threshold(_even_lighting(small), 0, 255, cv2.THRESH_BINARY | cv2.THRESH_OTSU)[1]
+    best_angle, best = 0, _readability(small)
+    if best < 25:  # upright page reads plenty of words; only search when it doesn't
+        for angle in (90, 270, 180):
+            n = _readability(cv2.rotate(small, _ROTATIONS[angle]))
+            if n > best:
+                best_angle, best = angle, n
+    return gray if best_angle == 0 else cv2.rotate(gray, _ROTATIONS[best_angle])
+
+
 def preprocess(img: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
     """Returns (black-and-white image, cleaned grayscale image).
     Black-and-white reads best in most cases; the grayscale copy is a second
     chance for faint or small print (e.g. a reference on a dotted form line)."""
     gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY) if img.ndim == 3 else img
+    gray = _fix_orientation(gray)
     gray = _resize(gray)
     gray = _even_lighting(gray)
     gray = cv2.fastNlMeansDenoising(gray, h=10)

@@ -1,4 +1,4 @@
-"""Checks the 8 real office letters. Put the photos in tests/real/ named doc1.jpg ... doc8.jpg
+"""Checks the 11 real office letters. Put the photos in tests/real/ named doc1.jpg ... doc11.jpg
 (in the order sent on WhatsApp). Run:  python tests/test_real_letters.py   (add -v to see OCR text)
 doc5 is a handwritten form; it is expected to come back partial with needs_review = true."""
 import sys, time, json
@@ -17,6 +17,9 @@ E = {
  6: ("MOPASP/AD/016/VOL.I/90", "SUBMISSION OF WORK PLAN FOR MINISTRY OF POVERTY ALLEVIATION AND SOCIAL PROTECTION AUGUST, 2026 WORK PLAN"),
  7: ("MLGCA/AD/23/V/113", "FORWARDING OF THE AUGUST, 2026 WORK PLAN"),
  8: ("ABSTB/86/VOL.1", "SUBMISSION OF WEEKLY WORK PLAN FOR THE MONTH OF JULY AND AUGUST"),
+ 9: ("MPPU/AD/586/I/23", "SUBMISSION OF THE MINISTRY OF POWER AND PUBLIC UTILITIES WORK PLAN"),
+ 10: ("MOA/WP/VOL.I/102", "AUGUST 2026 WORK-PLAN OF MINISTRY OF AGRICULTURE"),
+ 11: ("MTC/AD/282/14", "SUBMISSION OF OCTOBER, 2026 WORK PLAN"),
 }
 show = "-v" in sys.argv
 only = [int(a) for a in sys.argv[1:] if a.isdigit()]

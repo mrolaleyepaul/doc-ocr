@@ -34,7 +34,7 @@ Add `?debug=true` to also get the raw OCR lines. This helps when a field comes b
 
 ## How it works
 
-1. **preprocess.py**: upscales the image, removes shadows, denoises, straightens tilted photos (±10°) and binarises.
+1. **preprocess.py**: turns sideways or upside-down photos the right way up (it tries all four rotations), upscales the image, removes shadows, denoises, straightens tilted photos (±10°) and binarises.
 2. **extract.py**: runs Tesseract and then applies these rules:
    - **Reference ID**:
      1. A labelled line (`Ref:`, `Our Ref.`, `Ref. No:`, `File No.` …). `Our Ref` is preferred over `Your Ref`.
@@ -52,7 +52,7 @@ Add `?debug=true` to also get the raw OCR lines. This helps when a field comes b
 
 `tests/make_samples.py` generates sample documents (a clean letter, a tilted and shadowed phone photo, a memo, and a PDF). `tests/run_tests.py` checks the extraction on all of them. All four pass.
 
-`tests/test_real_letters.py` checks 8 real Abia State letters (see the instructions at the top of the file). Results: 7/8 reference IDs and 8/8 topics. The miss is a handwritten leave form, which comes back partial with `needs_review: true`.
+`tests/test_real_letters.py` checks 11 real Abia State letters, 3 of them photographed sideways, (see the instructions at the top of the file). Results: 10/11 reference IDs and 11/11 topics. The miss is a handwritten leave form, which comes back partial with `needs_review: true`.
 
 ## Tuning for your documents
 
